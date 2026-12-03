@@ -1,0 +1,49 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      ORIGIN: https://dp-id.bzr.lt
+      DATABASE_URL: "postgresql://idci:${POSTGRES_PASSWORD?POSTGRES_PASSWORD comes from OpenBao: scripts/up.sh}@db:5432/idci"
+      GOOGLE_SERVICE_ACCOUNT_EMAIL: "${GOOGLE_SERVICE_ACCOUNT_EMAIL?GOOGLE_SERVICE_ACCOUNT_EMAIL comes from OpenBao: scripts/up.sh}"
+      GOOGLE_PRIVATE_KEY: "${GOOGLE_PRIVATE_KEY?GOOGLE_PRIVATE_KEY comes from OpenBao: scripts/up.sh}"
+      CRON_SECRET_KEY: "${CRON_SECRET_KEY?CRON_SECRET_KEY comes from OpenBao: scripts/up.sh}"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [default, proxy]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.id-card-web.rule=Host(`dp-id.bzr.lt`)
+      - traefik.http.routers.id-card-web.entrypoints=web
+      - traefik.http.services.id-card-web.loadbalancer.server.port=3000
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: idci
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD?POSTGRES_PASSWORD comes from OpenBao: scripts/up.sh}"
+      POSTGRES_DB: idci
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U idci -d idci"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db-data:
+
+networks:
+  proxy:
+    external: true

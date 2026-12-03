@@ -9,10 +9,11 @@ Runs on h64 as app `id-card`, behind Traefik.
 
 - `POSTGRES_PASSWORD` — password for the `idci` Postgres role/database (the app's `DATABASE_URL` is
   built from this inside `compose.yml`: `postgresql://idci:${POSTGRES_PASSWORD}@db:5432/idci`).
+- Optional (not set on web6 today, so the features below are off; the app runs without them):
 - `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY` — service-account credentials used by
   `src/lib/server/db/sheets.ts` to export submissions to Google Sheets.
 - `CRON_SECRET_KEY` — shared secret checked by `src/routes/api/submitter/+server.ts` for the cron
-  trigger endpoint.
+  trigger endpoint. Unset means the endpoint answers 403.
 
 ## Database
 

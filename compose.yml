@@ -6,9 +6,9 @@ services:
       PORT: "3000"
       ORIGIN: https://dp-id.bzr.lt
       DATABASE_URL: "postgresql://idci:${POSTGRES_PASSWORD?POSTGRES_PASSWORD comes from OpenBao: scripts/up.sh}@db:5432/idci"
-      GOOGLE_SERVICE_ACCOUNT_EMAIL: "${GOOGLE_SERVICE_ACCOUNT_EMAIL?GOOGLE_SERVICE_ACCOUNT_EMAIL comes from OpenBao: scripts/up.sh}"
-      GOOGLE_PRIVATE_KEY: "${GOOGLE_PRIVATE_KEY?GOOGLE_PRIVATE_KEY comes from OpenBao: scripts/up.sh}"
-      CRON_SECRET_KEY: "${CRON_SECRET_KEY?CRON_SECRET_KEY comes from OpenBao: scripts/up.sh}"
+      GOOGLE_SERVICE_ACCOUNT_EMAIL: "${GOOGLE_SERVICE_ACCOUNT_EMAIL:-}"   # optional: not set on web6 today (Sheets export and cron endpoint off)
+      GOOGLE_PRIVATE_KEY: "${GOOGLE_PRIVATE_KEY:-}"   # optional: not set on web6 today (Sheets export and cron endpoint off)
+      CRON_SECRET_KEY: "${CRON_SECRET_KEY:-}"   # optional: not set on web6 today (Sheets export and cron endpoint off)
     depends_on:
       db:
         condition: service_healthy
